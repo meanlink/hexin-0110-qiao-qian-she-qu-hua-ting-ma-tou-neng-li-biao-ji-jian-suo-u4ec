@@ -1,0 +1,20 @@
+{
+  "program":"杨溪社区划艇联络队",
+  "day":"2026-12-03",
+  "reaches":[
+    {"reach":"WILLOW-CHANNEL","label":"Willow Lower Channel","datum":"RIVER-ZERO","coordinator":"WILLOW-BOARD"},
+    {"reach":"FERN-INLET","label":"Fern Inlet","datum":"FERN-ZERO","coordinator":"FERN-BOARD"}
+  ],
+  "gauges":[
+    {"gauge":"G-LANTERN","reach":"WILLOW-CHANNEL","input_datum":"STAFF-ZERO","label":"Lantern Staff","offset_mm":50,"tolerance_mm":20,"freshness_s":1200,"certificate":"DATUM-LANTERN-1"},
+    {"gauge":"G-COMMON","reach":"WILLOW-CHANNEL","input_datum":"FLOAT-ZERO","label":"Commons Float","offset_mm":-100,"tolerance_mm":30,"freshness_s":1800,"certificate":"DATUM-COMMON-1"},
+    {"gauge":"G-SILL","reach":"WILLOW-CHANNEL","input_datum":"RIVER-ZERO","label":"Sill Staff","offset_mm":0,"tolerance_mm":10,"freshness_s":600,"certificate":"DATUM-SILL-1"},
+    {"gauge":"G-FERN","reach":"FERN-INLET","input_datum":"FERN-ZERO","label":"Fern Staff","offset_mm":0,"tolerance_mm":10,"freshness_s":1200,"certificate":"DATUM-FERN-1"}
+  ],
+  "ramps":[
+    {"ramp":"R-LANTERN","reach":"WILLOW-CHANNEL","public_name":"Lantern Ramp","access_ref":"WILLOW-PATH-4","primary_gauge":"G-LANTERN","alternate_gauge":"G-COMMON","minimum_mm":1200,"maximum_mm":1600,"boats":["kayak","canoe"]},
+    {"ramp":"R-SILL","reach":"WILLOW-CHANNEL","public_name":"Stone Sill Ramp","access_ref":"WILLOW-PATH-6","primary_gauge":"G-SILL","alternate_gauge":"G-COMMON","minimum_mm":1260,"maximum_mm":1510,"boats":["kayak","dinghy"]},
+    {"ramp":"R-CLEFT","reach":"WILLOW-CHANNEL","public_name":"Quarry Cleft","access_ref":"WILLOW-PATH-8","primary_gauge":"G-LANTERN","alternate_gauge":null,"minimum_mm":1350,"maximum_mm":1470,"boats":["kayak"]},
+    {"ramp":"R-FERN","reach":"FERN-INLET","public_name":"Fern Community Ramp","access_ref":"FERN-TRAIL-2","primary_gauge":"G-FERN","alternate_gauge":null,"minimum_mm":1000,"maximum_mm":1450,"boats":["canoe","kayak"]}
+  ]
+}

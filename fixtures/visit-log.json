@@ -1,0 +1,18 @@
+{
+  "readings":[
+    {"observation":"WATER-LANTERN","gauge":"G-LANTERN","input_datum":"STAFF-ZERO","measured_at":"10:00:00","recorded_at":"10:02:00","reported_mm":1300,"source_ref":"LANTERN-STAFF-1000"},
+    {"observation":"WATER-COMMON","gauge":"G-COMMON","input_datum":"FLOAT-ZERO","measured_at":"10:08:00","recorded_at":"10:09:00","reported_mm":1445,"source_ref":"FLOAT-LOG-1008"},
+    {"observation":"WATER-SILL","gauge":"G-SILL","input_datum":"RIVER-ZERO","measured_at":"09:20:00","recorded_at":"09:21:00","reported_mm":1330,"source_ref":"SILL-SHEET-0920"},
+    {"observation":"WATER-FERN","gauge":"G-FERN","input_datum":"FERN-ZERO","measured_at":"10:00:00","recorded_at":"10:01:00","reported_mm":1260,"source_ref":"FERN-STAFF-1000"}
+  ],
+  "reports":[
+    {"report":"LANTERN-RAIL","ramp":"R-LANTERN","capability":"handrail","evidence":"Handrail present along the east stair rail."},
+    {"report":"LANTERN-LOT","ramp":"R-LANTERN","capability":"parking","evidence":"Two signed pullouts near the lower way marker."},
+    {"report":"LANTERN-STEP","ramp":"R-LANTERN","capability":"low-step","evidence":"Marked low step joins the stone landing."},
+    {"report":"LANTERN-ACCESS","ramp":"R-LANTERN","capability":"public-access","evidence":"Gate sign is visible but access has not been checked.","unverified":true},
+    {"report":"SILL-RAIL","ramp":"R-SILL","capability":"handrail","evidence":"Rail continuous from road to the sill gate."},
+    {"report":"SILL-LOT","ramp":"R-SILL","capability":"parking","evidence":"Van used a pullout pending steward confirmation.","unverified":true},
+    {"report":"CLEFT-RAIL","ramp":"R-CLEFT","capability":"handrail","evidence":"Bolted rail inspected at the left entrance."},
+    {"report":"FERN-WHEELS","ramp":"R-FERN","capability":"dolly-path","evidence":"Dolly track covered and clear in the morning walk."}
+  ]
+}
