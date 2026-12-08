@@ -105,10 +105,57 @@ def read_facilities(conn,body,role=None):
 
 def pending(conn,body,role=None):
     target = code(body,"ramp")
+    return {"ramp":target,"pending":pending_witnesses(conn,target)}
+
+
+def pending_witnesses(conn,ramp,revision=None):
+    """Witnessed reports still awaiting steward review; they never certify a capability."""
+    if revision is None:
+        rows = conn.execute(
+            "SELECT f.* FROM facility_reports f LEFT JOIN facility_postings p USING(report) "
+            "WHERE f.ramp=? AND p.report IS NULL ORDER BY f.witnessed_at DESC, f.report LIMIT 30",(ramp,),
+        )
+    else:
+        rows = conn.execute(
+            "SELECT f.* FROM facility_reports f LEFT JOIN facility_postings p USING(report) "
+            "WHERE f.ramp=? AND f.ramp_revision=? AND p.report IS NULL "
+            "ORDER BY f.witnessed_at DESC, f.report LIMIT 30",(ramp,revision),
+        )
+    return [{**dict(row),"witnessed_at":stamp(row["witnessed_at"]),
+             "filed_at":stamp(row["filed_at"]),"valid_until":stamp(row["valid_until"])}
+            for row in rows]
+
+
+def ledger(conn,ramp,revision,as_of):
+    """Every certified posting for a ramp version, marking the single ruling per capability.
+
+    Only the latest witnessed posting per capability can rule a decision. Older approved
+    postings stay visible as superseded evidence and an expired ruling is flagged rather
+    than dropped, so a desk officer can see which record the search trusts and why.
+    """
     rows = conn.execute(
-        "SELECT f.* FROM facility_reports f LEFT JOIN facility_postings p USING(report) "
-        "WHERE f.ramp=? AND p.report IS NULL ORDER BY f.witnessed_at DESC LIMIT 30",(target,),
-    )
-    return {"ramp":target,"pending":[{**dict(row),"witnessed_at":stamp(row["witnessed_at"]),
-                                      "filed_at":stamp(row["filed_at"]),"valid_until":stamp(row["valid_until"])}
-                                     for row in rows]}
+        "SELECT p.*,f.witness,f.evidence FROM facility_postings p JOIN facility_reports f USING(report) "
+        "WHERE p.ramp=? AND p.ramp_revision=? AND p.approved_at<=? ORDER BY p.capability,p.witnessed_at DESC,p.approved_at DESC",
+        (ramp,revision,as_of),
+    ).fetchall()
+    latest_seen = set()
+    items = []
+    for row in rows:
+        entry = posting_view(dict(row))
+        is_latest = row["capability"] not in latest_seen
+        latest_seen.add(row["capability"])
+        if not is_latest:
+            entry["state"] = "superseded"
+        elif row["valid_until"]<=as_of:
+            entry["state"] = "witness_expired"
+        else:
+            entry["state"] = row["finding"]
+        entry["ruling"] = is_latest
+        items.append(entry)
+    return items
+
+
+def missing_capabilities(ledger_items,required):
+    """Required capabilities with no current ruling that the facility is available."""
+    current = {item["capability"]:item["state"] for item in ledger_items if item["ruling"]}
+    return sorted(cap for cap in required if current.get(cap)!="available")

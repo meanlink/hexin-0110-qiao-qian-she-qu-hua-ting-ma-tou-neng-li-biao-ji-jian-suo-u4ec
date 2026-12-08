@@ -11,6 +11,7 @@ python3 -m unittest
 python3 -m app demo
 python3 -m app seed
 python3 -m app call find-visit-ramps --body '{"reach":"WILLOW-CHANNEL","boat_class":"kayak","required":["handrail"],"as_of":"2026-12-03T10:10:00Z","include_conditional":true,"water_min_mm":1300,"water_max_mm":1400}'
+python3 -m app call read-reach-facilities --body '{"reach":"WILLOW-CHANNEL","boat_class":"kayak","required":["handrail"],"as_of":"2026-12-03T10:10:00Z","include_conditional":true,"water_min_mm":1300,"water_max_mm":1400}'
 docker compose up --build --wait
 ```
 
@@ -28,6 +29,7 @@ docker compose up --build --wait
 
 - [水位与设施核验](docs/field-evidence.md)
 - [查询等级与提示记录](docs/visit-advisories.md)
+- [河段回读与出访候选清单](docs/candidate-rosters.md)
 - [HTTP](docs/http.md)
 - [运行](docs/operating.md)
 - [持久化](docs/persistence.md)

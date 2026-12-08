@@ -1,5 +1,5 @@
 """Observation collection, reach discovery and authenticated advisories."""
-from domain import advisories, facilities, hydrology, ramps, search
+from domain import advisories, candidates, facilities, hydrology, ramps, search
 
 ALL = ("viewer","operator","admin")
 STAFF = ("operator","admin")
@@ -22,6 +22,10 @@ OPERATIONS = {
     "read-facility-index":(facilities.read_facilities,ALL),
     "pending-facility-witnesses":(facilities.pending,STAFF),
     "find-visit-ramps":(search.find,ALL),
+    "read-reach-facilities":(candidates.readback,ALL),
+    "issue-visit-roster":(candidates.issue,STAFF),
+    "read-visit-roster":(candidates.inspect,ALL),
+    "visit-roster-review-queue":(candidates.queue,STAFF),
     "issue-visit-advisory":(advisories.issue,STAFF),
     "read-visit-advisory":(advisories.inspect,ALL),
     "withdraw-visit-advisory":(advisories.withdraw,STEWARD),
@@ -30,6 +34,12 @@ OPERATIONS = {
 NO_REPLAY = frozenset({
     "read-ramp-profile","ramp-profile-history","read-gauge-certificate","inspect-water-reading",
     "water-observation-history","compare-water-editions","read-facility-index",
-    "pending-facility-witnesses","find-visit-ramps","issue-visit-advisory","read-visit-advisory","visit-review-queue",
+    "pending-facility-witnesses","find-visit-ramps","read-reach-facilities",
+    "issue-visit-advisory","read-visit-advisory","visit-review-queue",
+    "issue-visit-roster","read-visit-roster","visit-roster-review-queue",
 })
-worker_once = advisories.monitor
+
+
+def worker_once(conn):
+    advisories.monitor(conn)
+    candidates.monitor(conn)

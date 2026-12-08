@@ -112,6 +112,19 @@ def scope_at(conn,channel,as_of,boat,ramp=None):
     return [details(conn,row["ramp"],as_of=as_of) for row in rows]
 
 
+def scope_reach(conn,channel,as_of):
+    """Every ramp profile current in a reach at the given time, regardless of boat class."""
+    rows = conn.execute(
+        "SELECT v.ramp FROM ramp_revisions v JOIN ramps h USING(ramp) WHERE h.reach=? "
+        "AND v.revision=(SELECT max(rv.revision) FROM ramp_revisions rv WHERE rv.ramp=v.ramp AND rv.effective_at<=?) "
+        "ORDER BY v.ramp LIMIT 501",
+        (channel,as_of),
+    ).fetchall()
+    if len(rows)>500:
+        fail("Use a particular ramp when this reach exceeds 500 candidates","scope_limit",409)
+    return [details(conn,row["ramp"],as_of=as_of) for row in rows]
+
+
 def profile_history(conn,body,role=None):
     key = code(body,"ramp")
     at = clock(body,"as_of")

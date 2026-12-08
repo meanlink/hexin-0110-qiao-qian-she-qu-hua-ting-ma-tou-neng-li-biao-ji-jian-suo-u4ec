@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-from domain import advisories, facilities, hydrology, ramps, search
+from domain import advisories, candidates, facilities, hydrology, ramps, search
 
 FIXTURES = Path(__file__).resolve().parents[1]/"fixtures"
 DAY = "2026-12-03"
@@ -84,6 +84,22 @@ def demo(conn):
     hits = search.find(conn,criteria)
     issued = advisories.issue(conn,{**criteria,"ramp":"R-LANTERN"})
     deferred = advisories.issue(conn,{**criteria,"ramp":"R-SILL"})
+    readback = candidates.readback(conn,criteria)
+    roster = candidates.issue(conn,criteria)
+    late = facilities_report_after_issue(conn)
+    late_view = candidates.inspect(conn,{"roster":roster["roster"],"as_of":instant("10:13:30")})
     correct(conn)
     after = advisories.inspect(conn,{"advisory":issued["advisory"],"as_of":instant("10:14:00")})
-    return {"observed_ramps":hits,"notice":issued,"conditional":deferred,"corrected_datum":after}
+    roster_after = candidates.inspect(conn,{"roster":roster["roster"],"as_of":instant("10:14:00")})
+    return {"observed_ramps":hits,"notice":issued,"conditional":deferred,
+            "reach_readback":readback,"roster":roster,"late_sighting":late,
+            "roster_after_late_sighting":late_view,"corrected_datum":after,
+            "roster_after_certificate":roster_after}
+
+
+def facilities_report_after_issue(conn):
+    """A sighting arriving after the roster is issued; it must never rewrite the sheet."""
+    packet = report("LANTERN-LOT",report="LOT-LATE",witnessed_at="10:11:00",filed_at="10:12:00")
+    facilities.submit(conn,packet)
+    facilities.approve(conn,approval("LOT-LATE",at="10:13:00"))
+    return {"report":"LOT-LATE","state":"approved_after_roster_issue"}
